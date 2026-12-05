@@ -138,7 +138,11 @@ class ScreenTranslateService : Service() {
                     val text = result.text.lines().map { it.trim() }
                         .filter { it.length >= 2 && it.any(Char::isLetter) }
                         .take(5).joinToString("\n")
-                    if (text.isNotBlank() && text != lastSource) {
+                    if (text.isBlank()) {
+                        lastSource = ""
+                        lastTranslated = ""
+                        workerHandler?.post { overlay?.text = "" }
+                    } else if (text != lastSource) {
                         lastSource = text
                         translateText(text)
                     }
@@ -171,7 +175,7 @@ class ScreenTranslateService : Service() {
     private fun showOverlay() {
         if (!Settings.canDrawOverlays(this)) return
         val label = TextView(this).apply {
-            text = "PLAYSTATION ARABIZER"
+            text = ""
             textSize = 18f
             setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(0xCC101820.toInt())
